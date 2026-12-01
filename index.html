@@ -66,6 +66,10 @@
       background: rgba(0,0,0,.75); color: #fff; font-size: 1rem; cursor: pointer;
     }
     #editor button.sel { background: #ff6a00; }
+    /* A-Frame-Knöpfe (VR/Vollbild) und in der Vorschau den Lade-Kreis ausblenden */
+    .a-enter-vr, .a-enter-ar, .a-orientation-modal { display: none !important; }
+    body.preview .mindar-ui-overlay { display: none !important; }
+    body.preview #editor { right: 84px; }
 
     /* Bearbeiten-Bereich (nur mit ?preview) */
     #edit {
@@ -500,7 +504,7 @@
       mkBtn(editButtons, 'config.js speichern', () => {
         downloadText('config.js', configText());
         editStatus.textContent = 'config.js heruntergeladen. In dein Repository hochladen (gleicher Name).';
-      }, 'main');
+      });
       mkBtn(editButtons, 'Kopieren', () => copyText(configText(), 'config.js'));
 
       // ----- Direkt auf GitHub speichern (braucht einen Token, siehe Anleitung) -----
@@ -550,13 +554,15 @@
         }
       }
       mkBtn(ghBox, 'Auf GitHub speichern', saveToGitHub, 'main');
-      mkBtn(ghBox, 'Token vergessen', () => {
-        try { localStorage.removeItem('ghToken'); } catch (e) {}
-        ghToken.value = '';
-        editStatus.textContent = 'Token aus diesem Browser gelöscht.';
+      ghToken.addEventListener('input', () => {
+        try {
+          if (ghToken.value.trim()) localStorage.setItem('ghToken', ghToken.value.trim());
+          else localStorage.removeItem('ghToken');
+        } catch (e) {}
       });
       editPanel.insertBefore(ghBox, editStatus);
 
+      document.body.classList.add('preview');
       targetVisible = true;
       hint.textContent = 'VORSCHAU ohne Marke · Maus ziehen: drehen · Mausrad: zoomen · Modell anklicken: ausgewählten Punkt dorthin setzen · Punkt anklicken: auswählen';
       hint.style.display = 'block';
